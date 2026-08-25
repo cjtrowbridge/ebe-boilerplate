@@ -1,123 +1,97 @@
-// Package main is a self-contained Ebitengine starter demo. Delete or replace
-// this file when creating an application of your own.
+// Package main is the Backrooms roguelike's entrypoint: it wires the
+// procedurally generated sprite set, the turn-based game state, the camera,
+// and input polling into an ebiten.Game.
 package main
 
 import (
-	"image/color"
-	"math"
+	"time"
 
 	"github.com/hajimehoshi/ebiten/v2"
-	"github.com/hajimehoshi/ebiten/v2/inpututil"
-	"github.com/hajimehoshi/ebiten/v2/text"
-	"golang.org/x/image/font/basicfont"
+
+	"ebe-boilerplate/internal/game"
+	"ebe-boilerplate/internal/input"
+	"ebe-boilerplate/internal/render"
+	"ebe-boilerplate/internal/sprite"
+	"ebe-boilerplate/internal/ui"
 )
 
-// ScreenWidth and ScreenHeight define the initial window size in logical pixels.
 const (
-	ScreenWidth  = 640
-	ScreenHeight = 480
+	TileSize     = 16
+	ViewW, ViewH = 48, 30
+	ScreenWidth  = ViewW * TileSize
+	HUDHeight    = 120
+	ScreenHeight = ViewH*TileSize + HUDHeight
 	FrameRate    = 60
-	Label        = "Hello, world."
-	LabelWidth   = 13 * 7
-	LabelHeight  = 13
-	BounceLoss   = 0.82
-	Friction     = 0.995
-	StopSpeed    = 1.0
 )
 
-// Game implements a draggable text label with simple inertial motion.
+// Game implements ebiten.Game for the roguelike.
 type Game struct {
-	x, y        float64
-	vx, vy      float64
-	dragging    bool
-	dragOffsetX float64
-	dragOffsetY float64
-	lastMouseX  float64
-	lastMouseY  float64
+	state   *game.State
+	sprites sprite.Set
+	cam     render.Camera
 }
 
-// NewGame returns a new Game instance.
+// NewGame builds a fresh run.
 func NewGame() *Game {
 	return &Game{
-		x:  float64(ScreenWidth-LabelWidth) / 2,
-		y:  float64(ScreenHeight-LabelHeight) / 2,
-		vx: 2.8,
-		vy: 1.9,
+		sprites: sprite.Generate(TileSize),
+		state:   game.NewGame(uint64(time.Now().UnixNano())),
+		cam:     render.Camera{ViewW: ViewW, ViewH: ViewH},
 	}
 }
 
-// Update runs once per game tick.
+// Update advances the game by at most one command per tick, so a keypress
+// advances exactly one turn. While character creation is in progress, typed
+// characters are also fed to the name field every tick.
 func (g *Game) Update() error {
-	mouseX, mouseY := ebiten.CursorPosition()
-	mx, my := float64(mouseX), float64(mouseY)
-
-	if inpututil.IsMouseButtonJustPressed(ebiten.MouseButtonLeft) && g.contains(mx, my) {
-		g.dragging = true
-		g.dragOffsetX = mx - g.x
-		g.dragOffsetY = my - g.y
-		g.vx, g.vy = 0, 0
+	if g.state.Mode == game.ModeCharacterCreation {
+		g.state.FeedText(input.TypedChars(), input.Backspace())
 	}
 
-	if g.dragging {
-		if ebiten.IsMouseButtonPressed(ebiten.MouseButtonLeft) {
-			g.vx = mx - g.lastMouseX
-			g.vy = my - g.lastMouseY
-			g.x = mx - g.dragOffsetX
-			g.y = my - g.dragOffsetY
-		} else {
-			g.dragging = false
-		}
-	} else {
-		g.x += g.vx
-		g.y += g.vy
-		g.vx *= Friction
-		g.vy *= Friction
-		if math.Hypot(g.vx, g.vy) < StopSpeed {
-			g.vx, g.vy = 0, 0
-		}
+	if cmd, ok := input.Poll(); ok {
+		g.state.HandleCommand(cmd)
 	}
 
-	g.bounce()
-	g.lastMouseX, g.lastMouseY = mx, my
+	if g.state.Level != nil {
+		g.cam.CenterOn(g.state.Player.Pos, g.state.Level.Terrain.W, g.state.Level.Terrain.H)
+	}
 	return nil
 }
 
-// Draw renders the current frame.
+// Draw renders the current frame: the map viewport, any open modal, then
+// the HUD strip — or, before a run has started, the character-creation
+// screen.
 func (g *Game) Draw(screen *ebiten.Image) {
-	screen.Fill(color.RGBA{R: 30, G: 30, B: 46, A: 255})
-	text.Draw(screen, Label, basicfont.Face7x13, int(g.x), int(g.y)+LabelHeight-2, color.White)
+	if g.state.Mode == game.ModeCharacterCreation {
+		ui.DrawCharacterCreation(screen, g.state)
+		return
+	}
+
+	render.Draw(screen, g.state, g.sprites, g.cam, TileSize)
+
+	switch g.state.Mode {
+	case game.ModeInventory:
+		ui.DrawInventory(screen, g.state)
+	case game.ModeCrafting:
+		ui.DrawCrafting(screen, g.state)
+	case game.ModeHelp:
+		ui.DrawHelp(screen)
+	case game.ModeCharacterSheet:
+		ui.DrawCharacterSheet(screen, g.state)
+	}
+
+	ui.Draw(screen, g.state, ViewH*TileSize)
 }
 
-// Layout returns the screen size.
+// Layout returns the fixed screen size.
 func (g *Game) Layout(outsideWidth, outsideHeight int) (int, int) {
 	return ScreenWidth, ScreenHeight
 }
 
-func (g *Game) contains(x, y float64) bool {
-	return x >= g.x && x <= g.x+LabelWidth && y >= g.y && y <= g.y+LabelHeight
-}
-
-func (g *Game) bounce() {
-	if g.x < 0 {
-		g.x = 0
-		g.vx = math.Abs(g.vx) * BounceLoss
-	} else if g.x+LabelWidth > ScreenWidth {
-		g.x = ScreenWidth - LabelWidth
-		g.vx = -math.Abs(g.vx) * BounceLoss
-	}
-	if g.y < 0 {
-		g.y = 0
-		g.vy = math.Abs(g.vy) * BounceLoss
-	} else if g.y+LabelHeight > ScreenHeight {
-		g.y = ScreenHeight - LabelHeight
-		g.vy = -math.Abs(g.vy) * BounceLoss
-	}
-}
-
 func main() {
 	ebiten.SetWindowSize(ScreenWidth, ScreenHeight)
-	ebiten.SetWindowTitle("Ebitengine Boilerplate")
-	ebiten.SetTPS(int(FrameRate))
+	ebiten.SetWindowTitle("Backrooms")
+	ebiten.SetTPS(FrameRate)
 
 	if err := ebiten.RunGame(NewGame()); err != nil {
 		panic(err)
