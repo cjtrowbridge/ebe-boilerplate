@@ -27,6 +27,10 @@ Deployment is intentionally not configured. The boilerplate includes an editor p
 
 When you are ready to ship, configure a deploy pipeline that consumes `releases/` and matches your product's destination and security requirements. See [ROADMAP.md](ROADMAP.md) for the planned extension points.
 
+## Playbooks for your project
+
+Choose the entry matching the feature you are working on in the [task directory](AGENTS.md#find-guidance-for-the-task). A fork can use the text and local-model guides independently of the game guides. The optional [courier art example](examples/courier/README.md), [chat layout and streaming fixture](examples/chat/index.html) and [audio recipe](examples/audio/README.md) stay outside the default app.
+
 ## Optional Ollama scaffolding
 
 The `agentic-pipelines/` submodule, `pipeline.yaml`, and `api.sample.yaml` are optional examples for people who want to add Ollama-backed governance or automation. They are not part of the build pipeline and are never required for building or deploying.
@@ -37,7 +41,7 @@ If you choose to use them, copy `api.sample.yaml` to ignored `api.yaml`, configu
 
 | Piece | Purpose |
 | --- | --- |
-| `cmd/app/main.go` | A single-file demo: drag and flick a bouncing "Hello, world." label. Delete or replace it with your app. |
+| `cmd/app/main.go` | A single-file, resizable demo with mouse, touch and arrow-key movement. Delete or replace it with your app. |
 | `scripts/build.py` | The canonical no-flag build pipeline and target-feasibility report. |
 | `scripts/run_artifact.py` | Runs a built host artifact or lists all artifacts. |
 | `Makefile` | Unix convenience entry point with project-local Go caches. |
@@ -67,9 +71,12 @@ The current demo is self-contained in `cmd/app/main.go`; replacing that one file
 | Target | Status |
 | --- | --- |
 | Native host desktop | Attempted and verified by the actual local build. |
-| JS/WASM | Built when the Go toolchain supports it; browser serving/packaging is left to you. |
-| Non-host desktop | Reported with a reason until cross-CGO toolchain support is deliberately added. |
-| Android | Deferred until gomobile and NDK integration are configured. |
+| JS/WASM | Built when the Go toolchain supports it; use the [local browser launcher](docs/browser-launch.md) to try it. |
+| Windows amd64 and 386 | Attempted with the pure-Go Windows backend. |
+| Other non-host desktop | Reported with a reason until cross-CGO toolchain support is deliberately added. |
+| Android | Optional arm64 debug APK from a [configured Linux fork](docs/android.md). |
+
+[Script inventory and regression checks](scripts/README.md)
 
 ## Project layout
 

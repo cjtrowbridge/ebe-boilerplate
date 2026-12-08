@@ -2,6 +2,16 @@
   "version": "0.2.0",
   "configurations": [
     {
+      "name": "Build and run this app",
+      "type": "node-terminal",
+      "request": "launch",
+      "command": "python3 \"${workspaceFolder}/scripts/run_artifact.py\" --fresh",
+      "windows": {
+        "command": "python \"${workspaceFolder}/scripts/run_artifact.py\" --fresh"
+      },
+      "cwd": "${workspaceFolder}"
+    },
+    {
       "name": "Ebitengine Pipeline: Governance Run",
       "type": "node-terminal",
       "request": "launch",
@@ -10,7 +20,10 @@
         "command": "powershell.exe -NoProfile -ExecutionPolicy Bypass -File \"${workspaceFolder}\\scripts\\pipeline-bootstrap.ps1\" run --api-config api.yaml --pipeline pipeline.yaml"
       },
       "cwd": "${workspaceFolder}",
-      "presentation": {"group": "pipeline", "order": 1}
+      "presentation": {
+        "group": "pipeline",
+        "order": 1
+      }
     }
   ]
 }

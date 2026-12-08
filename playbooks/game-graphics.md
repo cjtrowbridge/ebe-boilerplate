@@ -1,0 +1,8 @@
+# Create or revise game graphics
+
+Start here for sprites, characters, tiles, environments, illustrations and animated activities. For a screen of controls, use the [UI playbook](ui.md).
+
+1. Find the art for the same family. Identify its editable master, palette roles, perspective, stroke or pixel grid, ground point, renderer and smallest displayed size. Make the edit there. Use versioned SVG for layered illustrations or a deterministic paint routine for procedural work. Keep palette choices and geometry independently editable.
+2. Specify the in-engine representation. Transform a few shapes or cached poses when state changes live. Use a poster and timed sheet for an authored recording. Budget for the largest inspection view as well as the thumbnail. Preserve crisp pixel edges on integer grids and rasterize scalable art at a suitable resolution. See the [asset format and export reference](../docs/svg-assets.md).
+3. If multiple individuals share a type, follow [entity templates and names](../docs/entity-templates.md). If depicting an activity, sketch the actor, initial object location, pickup, movement, handoff, result and rest. Show the distinguishing part of each phase. Render from the same facts that govern ownership and progress. Inspect paused, interrupted and completed states.
+4. Open the [courier example](../examples/courier/README.md). Change the coat outline once, regenerate, and compare the individuals together at thumbnail and play size. Watch the parcel change hands with the sound off. For in-game actions follow [interaction testing](interaction-testing.md). For a gallery that ships recordings follow [game previews](game-previews.md).

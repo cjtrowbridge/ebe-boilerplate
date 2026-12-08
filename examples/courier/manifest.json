@@ -1,0 +1,35 @@
+{
+  "version": 1,
+  "cell": 64,
+  "frames": 12,
+  "fps": 4,
+  "entities": [
+    {
+      "id": 1,
+      "name": "Willow Hart",
+      "coat": "#717743",
+      "stripe": 0
+    },
+    {
+      "id": 2,
+      "name": "Alder Hart",
+      "coat": "#296a73",
+      "stripe": 0
+    },
+    {
+      "id": 3,
+      "name": "Willow Hart 2",
+      "coat": "#296a73",
+      "stripe": 1
+    },
+    {
+      "id": 4,
+      "name": "Willow Hart 3",
+      "coat": "#bd604a",
+      "stripe": 1
+    }
+  ],
+  "source_sha256": "47d41efb38a6ad32bcfad4f5973764128e1a71f535a657c8ee71510bbdf8d3f5",
+  "sheet_sha256": "4caf723ce6a7f8b220aec8615f8072de6b2ee6d8918ffe69e95d740cee7acd0d",
+  "poster_sha256": "150b9613998dbc877ca1cd15fab982ce31ba7d4b4563fd77663e3447ee39b175"
+}

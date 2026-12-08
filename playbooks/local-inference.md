@@ -1,0 +1,7 @@
+# Connect an app to a local model
+
+Use when changing model loading, generation, streaming, cancellation or failures. A transcript styling change starts in [UI](ui.md). The optional governance configuration belongs to developer tooling and does not select a runtime backend for the app.
+
+Find the fork’s existing adapter and document its entry point, chosen model/runtime, input format, stream ownership, completion and error signals. Let the UI invoke one generation and cancel it. Keep one conversation owner responsible for applying deltas to the matching reply. On Stop, invalidate the active request before cancellation. A late chunk from that request must never append to a later message. Free stream resources on cancellation, end, errors and screen teardown.
+
+Exercise the lifecycle with the [offline chat fixture](../examples/chat/index.html), which has a deterministic local stand-in. When integrating a real provider, replace the producer with the selected runtime, propagate its stop signal and handle its framing and terminal errors. Reuse an already loaded model where the memory budget allows. Test a missing model, cancellation before the first token, cancellation after output, immediate resubmission, and closing the window mid-stream. Use real model timings only on the chosen device and with an explicitly configured model. Keep prompts, transcripts and model paths local when the product promises offline operation.

@@ -1,0 +1,11 @@
+package mobilegame
+
+import (
+    "sync"
+    "example.org/fieldnotes/game"
+    "github.com/hajimehoshi/ebiten/v2/mobile"
+)
+
+var started sync.Once
+
+func Start() { started.Do(func() { mobile.SetGame(game.NewGame()) }) }

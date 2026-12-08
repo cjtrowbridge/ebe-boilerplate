@@ -1,0 +1,7 @@
+# Text and control layout
+
+Choose a font with offline coverage for the advertised languages and a fallback for missing glyphs. Use the same font selection and shaping path for measuring, wrapping, drawing, hit testing and caret positioning. Account for ascent, descent and additional combining marks. A bitmap ASCII label may suit an English developer demo. A user-editable name or multilingual transcript needs font coverage and grapheme-aware cursor movement, deletion and truncation.
+
+Give the label and input a shared group, modest spacing inside the group, larger spacing before the next group, and padding inside the control. Align checkbox and caption on one row if both fit. On a narrow screen let long captions wrap. Bind the semantic label to its control. Preserve focus when layout changes, show keyboard focus and expose disabled state, role and accessible name. Allocate room for the software keyboard. Native controls or browser semantic elements already supply much of this behavior.
+
+For the [chat fixture](../examples/chat/index.html), type composed and decomposed “café”, “François”, smart punctuation and a joined emoji. Resize; move the caret and delete one visible character. Try the real operating system’s IME and screen reader when making platform claims. Check at a larger text size with a long message. For icon-first HUDs, use a consistent vocabulary, high contrast and accessible labels. Keep a readable explanation available for unfamiliar symbols.

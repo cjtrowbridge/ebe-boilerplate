@@ -1,0 +1,8 @@
+# Design a screen or control
+
+Use this for layouts, chat transcripts, forms, labels, HUDs, pointer targets and keyboard navigation. Start with the existing view, the longest realistic content and the actual action it supports.
+
+1. Give the main activity the drawable space after reserving the controls’ measured bounds. Keep a board’s cells square. Let a transcript expand vertically and keep its composer reachable above the software keyboard. Reflow columns once additional cards fit at a readable size. A fixed logical canvas is appropriate for some pixel worlds; layout the surrounding UI against the actual window.
+2. Share a rectangle or transform between drawing, clipping, pointer hit detection and focus. Convert screen to world coordinates once. In a scrollable panel distinguish tap from drag before committing. Keep focus and the selected item stable after resizing. Offer visible alternatives for essential hidden gestures.
+3. Use [text and control metrics](../docs/text-and-controls.md) when drawing or editing text. For formatted messages use the [Markdown reference](../docs/markdown.md). A compact HUD icon needs a stable meaning, accessible name and legible value. Confirm its rendering offline.
+4. Try the [narrow chat fixture](../examples/chat/index.html). Submit a message, wrap a formatted reply, tab between controls and resize. Try the same actions with the actual app using the [interaction playbook](interaction-testing.md). Record screen-reader and IME checks separately for the supported platforms. A screenshot of a button cannot establish its accessible name or activation.

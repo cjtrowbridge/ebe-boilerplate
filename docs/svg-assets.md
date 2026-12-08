@@ -1,0 +1,7 @@
+# Editable geometry and runtime assets
+
+The [courier exporter](../examples/courier/export.py) accepts a 20 × 24 SVG viewBox with named groups, an opaque RGB fill per group and integer rectangles. Group order is paint order. The two parcel groups use object-local coordinates. The pose renderer positions them at the source, hand or destination. Unsupported geometry fails export. Keep the subset small and document additions beside their tests. Richer art can use polygon paths and named anchors if the actual renderer supports them.
+
+Choose a format by consumption. Draw vectors or transform cached layers for live, state-dependent action. A sprite sheet is suitable for fixed sequences and offline galleries. The courier manifest records row identities, 64-pixel cells, 12 columns and 4 frames per second. Read those values when selecting the Ebitengine subimage. Reuse the same geometry at multiple scales, render raster masters at their intended inspection size, and select nearest-neighbor sampling for an intentional pixel grid.
+
+Keep the master, exporter and checked output together. Normalize checkout line endings for source fingerprints. Regenerate in a clean worktree and compare output checksums. Review poster, handoff, final frame, loop boundary and each theme at its actual display size. The example uses lossless PNG. Choose palette reduction, frame sampling or another format only after comparing compressed bytes, decoded memory and the visual details needed to understand the action.

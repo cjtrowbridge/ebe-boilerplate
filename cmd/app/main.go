@@ -9,6 +9,7 @@ import (
 	"github.com/hajimehoshi/ebiten/v2"
 	"github.com/hajimehoshi/ebiten/v2/inpututil"
 	"github.com/hajimehoshi/ebiten/v2/text"
+	"golang.org/x/image/font"
 	"golang.org/x/image/font/basicfont"
 )
 
@@ -18,29 +19,36 @@ const (
 	ScreenHeight = 480
 	FrameRate    = 60
 	Label        = "Hello, world."
-	LabelWidth   = 13 * 7
-	LabelHeight  = 13
-	BounceLoss   = 0.82
-	Friction     = 0.995
-	StopSpeed    = 1.0
+
+	BounceLoss = 0.82
+	Friction   = 0.995
+	StopSpeed  = 1.0
 )
+
+var face = basicfont.Face7x13
+var labelWidth = font.MeasureString(face, Label).Ceil()
+var labelHeight = face.Metrics().Height.Ceil()
 
 // Game implements a draggable text label with simple inertial motion.
 type Game struct {
-	x, y        float64
-	vx, vy      float64
-	dragging    bool
-	dragOffsetX float64
-	dragOffsetY float64
-	lastMouseX  float64
-	lastMouseY  float64
+	width, height int
+	touch         ebiten.TouchID
+	touchDrag     bool
+	x, y          float64
+	vx, vy        float64
+	dragging      bool
+	dragOffsetX   float64
+	dragOffsetY   float64
+	lastPointerX  float64
+	lastPointerY  float64
 }
 
 // NewGame returns a new Game instance.
 func NewGame() *Game {
 	return &Game{
-		x:  float64(ScreenWidth-LabelWidth) / 2,
-		y:  float64(ScreenHeight-LabelHeight) / 2,
+		width: ScreenWidth, height: ScreenHeight,
+		x:  float64(ScreenWidth-labelWidth) / 2,
+		y:  float64(ScreenHeight-labelHeight) / 2,
 		vx: 2.8,
 		vy: 1.9,
 	}
@@ -48,10 +56,32 @@ func NewGame() *Game {
 
 // Update runs once per game tick.
 func (g *Game) Update() error {
-	mouseX, mouseY := ebiten.CursorPosition()
-	mx, my := float64(mouseX), float64(mouseY)
-
-	if inpututil.IsMouseButtonJustPressed(ebiten.MouseButtonLeft) && g.contains(mx, my) {
+	if !ebiten.IsFocused() {
+		g.dragging = false
+		g.touchDrag = false
+		g.vx, g.vy = 0, 0
+		return nil
+	}
+	x, y := ebiten.CursorPosition()
+	pressed := inpututil.IsMouseButtonJustPressed(ebiten.MouseButtonLeft)
+	held := ebiten.IsMouseButtonPressed(ebiten.MouseButtonLeft)
+	if !g.dragging {
+		for _, id := range inpututil.AppendJustPressedTouchIDs(nil) {
+			tx, ty := ebiten.TouchPosition(id)
+			if g.contains(float64(tx), float64(ty)) {
+				g.touch, g.touchDrag = id, true
+				pressed = true
+				break
+			}
+		}
+	}
+	if g.touchDrag {
+		held = inpututil.TouchPressDuration(g.touch) > 0
+		x, y = ebiten.TouchPosition(g.touch)
+	}
+	mx, my := float64(x), float64(y)
+	if pressed && !g.dragging && g.contains(mx, my) {
+		g.lastPointerX, g.lastPointerY = mx, my
 		g.dragging = true
 		g.dragOffsetX = mx - g.x
 		g.dragOffsetY = my - g.y
@@ -59,15 +89,28 @@ func (g *Game) Update() error {
 	}
 
 	if g.dragging {
-		if ebiten.IsMouseButtonPressed(ebiten.MouseButtonLeft) {
-			g.vx = mx - g.lastMouseX
-			g.vy = my - g.lastMouseY
+		if held {
+			g.vx = mx - g.lastPointerX
+			g.vy = my - g.lastPointerY
 			g.x = mx - g.dragOffsetX
 			g.y = my - g.dragOffsetY
 		} else {
 			g.dragging = false
+			g.touchDrag = false
 		}
 	} else {
+		if ebiten.IsKeyPressed(ebiten.KeyArrowLeft) {
+			g.vx, g.vy = -3, 0
+		}
+		if ebiten.IsKeyPressed(ebiten.KeyArrowRight) {
+			g.vx, g.vy = 3, 0
+		}
+		if ebiten.IsKeyPressed(ebiten.KeyArrowUp) {
+			g.vx, g.vy = 0, -3
+		}
+		if ebiten.IsKeyPressed(ebiten.KeyArrowDown) {
+			g.vx, g.vy = 0, 3
+		}
 		g.x += g.vx
 		g.y += g.vy
 		g.vx *= Friction
@@ -78,44 +121,46 @@ func (g *Game) Update() error {
 	}
 
 	g.bounce()
-	g.lastMouseX, g.lastMouseY = mx, my
+	g.lastPointerX, g.lastPointerY = mx, my
 	return nil
 }
 
 // Draw renders the current frame.
 func (g *Game) Draw(screen *ebiten.Image) {
 	screen.Fill(color.RGBA{R: 30, G: 30, B: 46, A: 255})
-	text.Draw(screen, Label, basicfont.Face7x13, int(g.x), int(g.y)+LabelHeight-2, color.White)
+	text.Draw(screen, Label, face, int(g.x), int(g.y)+face.Metrics().Ascent.Ceil(), color.White)
 }
 
 // Layout returns the screen size.
 func (g *Game) Layout(outsideWidth, outsideHeight int) (int, int) {
-	return ScreenWidth, ScreenHeight
+	g.width, g.height = max(1, outsideWidth), max(1, outsideHeight)
+	return g.width, g.height
 }
 
 func (g *Game) contains(x, y float64) bool {
-	return x >= g.x && x <= g.x+LabelWidth && y >= g.y && y <= g.y+LabelHeight
+	return x >= g.x && x <= g.x+float64(labelWidth) && y >= g.y && y <= g.y+float64(labelHeight)
 }
 
 func (g *Game) bounce() {
 	if g.x < 0 {
 		g.x = 0
 		g.vx = math.Abs(g.vx) * BounceLoss
-	} else if g.x+LabelWidth > ScreenWidth {
-		g.x = ScreenWidth - LabelWidth
+	} else if g.x > float64(max(0, g.width-labelWidth)) {
+		g.x = float64(max(0, g.width-labelWidth))
 		g.vx = -math.Abs(g.vx) * BounceLoss
 	}
 	if g.y < 0 {
 		g.y = 0
 		g.vy = math.Abs(g.vy) * BounceLoss
-	} else if g.y+LabelHeight > ScreenHeight {
-		g.y = ScreenHeight - LabelHeight
+	} else if g.y > float64(max(0, g.height-labelHeight)) {
+		g.y = float64(max(0, g.height-labelHeight))
 		g.vy = -math.Abs(g.vy) * BounceLoss
 	}
 }
 
 func main() {
 	ebiten.SetWindowSize(ScreenWidth, ScreenHeight)
+	ebiten.SetWindowResizingMode(ebiten.WindowResizingModeEnabled)
 	ebiten.SetWindowTitle("Ebitengine Boilerplate")
 	ebiten.SetTPS(int(FrameRate))
 

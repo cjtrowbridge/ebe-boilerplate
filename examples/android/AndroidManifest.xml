@@ -1,0 +1,8 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="org.example.ebefixture" android:versionCode="1" android:versionName="0.1">
+  <uses-sdk android:minSdkVersion="23" android:targetSdkVersion="35"/>
+  <application android:label="EBE fixture" android:allowBackup="false" android:theme="@android:style/Theme.Material.NoActionBar">
+    <activity android:name="org.ebe.host.MainActivity" android:exported="true" android:configChanges="orientation|screenSize|keyboardHidden">
+      <intent-filter><action android:name="android.intent.action.MAIN"/><category android:name="android.intent.category.LAUNCHER"/></intent-filter>
+    </activity>
+  </application>
+</manifest>

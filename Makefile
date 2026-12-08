@@ -35,21 +35,19 @@ all: build
 
 build:
 	@echo "▶ Building all possible targets (no-flag mode)..."
-	python scripts/build.py
+	python3 scripts/build.py
 
 clean:
-	@echo "▶ Cleaning build output..."
-	-@if exist "$(RELEASE_DIR)" rmdir /s /q "$(RELEASE_DIR)"
-	-@if exist "$(TOOLS_DIR)" rmdir /s /q "$(TOOLS_DIR)"
-	@echo "✓ Clean complete."
+	@echo "Removing generated release artifacts"
+	python3 -c "from pathlib import Path; import shutil; p = Path('$(RELEASE_DIR)'); shutil.rmtree(p) if p.exists() else None"
 
 test:
 	@echo "▶ Running Go tests..."
 	$(GO) test ./...
 
-verify: build
+verify:
 	@echo "▶ Verifying artifact matrix..."
-	python scripts/build.py --verify
+	python3 scripts/build.py --verify
 
 tools:
 	@echo "▶ Ensuring toolchain $(GO_TOOLCHAIN) is available..."
@@ -59,7 +57,7 @@ help:
 	@echo "Ebitengine Boilerplate — available targets:"
 	@echo ""
 	@echo "  build     Build every possible target from this host (no flags)"
-	@echo "  clean     Remove releases/ and .tools/"
+	@echo "  clean     Remove releases/ (keep local tools and signing keys)"
 	@echo "  test      Run Go unit tests"
 	@echo "  verify    Build then verify the artifact matrix"
 	@echo "  tools     Check the Go toolchain is available"

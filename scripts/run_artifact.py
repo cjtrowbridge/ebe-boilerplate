@@ -22,10 +22,12 @@ from __future__ import annotations
 
 import argparse
 import os
-import platform
 import signal
 import sys
+import subprocess
 from pathlib import Path
+
+import build
 
 if hasattr(sys.stdout, "reconfigure"):
     sys.stdout.reconfigure(encoding="utf-8", errors="replace")
@@ -71,25 +73,7 @@ def _emit(step: str, detail: str = "") -> None:
 
 def _host_key() -> tuple[str, str]:
     """Return the (goos, goarch) pair for the current host."""
-    os_name = platform.system().lower()
-    if os_name == "windows":
-        goos = "windows"
-    elif os_name in ("darwin", "macos"):
-        goos = "darwin"
-    else:
-        goos = "linux"
-    arch = platform.machine().lower()
-    if arch in ("x86_64", "amd64"):
-        goarch = "amd64"
-    elif arch in ("aarch64", "arm64"):
-        goarch = "arm64"
-    elif arch in ("armv7l", "arm"):
-        goarch = "arm"
-    elif arch in ("i386", "i686"):
-        goarch = "386"
-    else:
-        goarch = "amd64"
-    return (goos, goarch)
+    return build._host_os(), build._host_arch()
 
 
 def _artifact_path(target_name: str | None) -> Path | None:
@@ -138,6 +122,7 @@ def main() -> int:
     parser.add_argument("--list", action="store_true",
                         help="List available artifacts and exit.")
     # --args separates forwarded CLI arguments from this script's own flags.
+    parser.add_argument("--fresh", action="store_true", help="Build and verify before running the host artifact.")
     args, forwarded = parser.parse_known_args()
     if forwarded and forwarded[0] == "--":
         forwarded = forwarded[1:]
@@ -151,6 +136,16 @@ def main() -> int:
         os._exit(130)
 
     signal.signal(signal.SIGINT, _sigint)
+
+    if args.fresh:
+        if args.target:
+            parser.error("--fresh runs the current host target")
+        if not any(t.feasible and (t.goos, t.goarch) == _host_key() for t in build.build_target_matrix()):
+            print("No feasible host target to launch.", file=sys.stderr)
+            return 1
+        result = subprocess.run([sys.executable, str(REPO_ROOT / "scripts/build.py"), "--verify"])
+        if result.returncode:
+            return result.returncode
 
     # Resolve artifact.
     artifact = _artifact_path(args.target)
@@ -167,7 +162,7 @@ def main() -> int:
     if not artifact.exists():
         _emit("not found", str(artifact))
         print(f"✗ Artifact not found: {artifact}", file=sys.stderr)
-        print("  Run a build first:  python scripts/build_orchestrator.py", file=sys.stderr)
+        print("  Run a build first:  python scripts/build.py", file=sys.stderr)
         return 1
 
     # Web artifacts cannot be executed locally.
@@ -181,7 +176,6 @@ def main() -> int:
     _emit("working directory", str(REPO_ROOT))
 
     # Execute the artifact with forwarded args.
-    import subprocess
     cmd = [str(artifact)] + forwarded
     try:
         proc = subprocess.run(cmd, cwd=str(REPO_ROOT))

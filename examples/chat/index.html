@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Local chat fixture</title>
+<style>
+*{box-sizing:border-box}
+body{font:1rem/1.5 system-ui,sans-serif;margin:0;color:#222c30;background:#faf9f6}
+main{max-width:48rem;height:100dvh;margin:auto;padding:1rem;display:grid;grid-template-rows:auto 1fr auto;gap:.75rem}
+h1{font-size:1.3rem;margin:0}#log{overflow:auto;overflow-wrap:anywhere}article{margin:.8rem 0}article p{margin:.25rem 0}
+form{display:grid;gap:.35rem}input,button{font:inherit;padding:.4rem .65rem}button:focus-visible,input:focus-visible{outline:3px solid #167081}
+</style>
+<main><h1>Local chat fixture</h1><div id="log" role="log" aria-label="Conversation">
+<p>Try <strong>café</strong>, <code>inline code</code>, and a <a href="../../docs/markdown.md">link that wraps in a narrow transcript</a>.</p></div>
+<form><label for="prompt">Message</label><input id="prompt" required autocomplete="off">
+<div><button>Send</button> <button type="button" id="stop" disabled>Stop</button> <button type="button" id="retry" hidden>Retry save</button></div>
+<output id="status" aria-live="polite"></output></form></main>
+<script>
+const field = document.querySelector("#prompt"), log = document.querySelector("#log");
+const stopButton = document.querySelector("#stop"), statusLine = document.querySelector("#status");
+const retry = document.querySelector("#retry"), storageKey = "ebe/chat-example/v1";
+let messages = [], active = null, readable = true;
+function show(message) {
+  const row = document.createElement("article"), who = document.createElement("strong"), body = document.createElement("p");
+  who.textContent = message.role;
+  body.textContent = message.text;
+  row.append(who,body); log.append(row);
+  return body;
+}
+try {
+  const saved = localStorage.getItem(storageKey);
+  if (saved !== null) {
+    const data = JSON.parse(saved);
+    if (data.version !== 1 || !Array.isArray(data.messages) || !data.messages.every(m => m && ["You","Reply"].includes(m.role) && typeof m.text === "string")) throw Error("Unrecognized history");
+    messages = data.messages;
+    messages.forEach(show);
+  }
+} catch (error) {
+  readable = false; statusLine.textContent = "History unavailable. This session is temporary. " + error.message;
+}
+function save() {
+  if (!readable) return;
+  try {
+    localStorage.setItem(storageKey,JSON.stringify({version:1,messages}));
+    retry.hidden = true; statusLine.textContent = "";
+  } catch (error) {
+    statusLine.textContent = "Could not save: " + error.message; retry.hidden = false;
+  }
+}
+function stop() {
+  if (active) { clearInterval(active.timer); active = null; save(); }
+  stopButton.disabled = true;
+}
+stopButton.onclick = stop; retry.onclick = save;
+document.querySelector("form").onsubmit = event => {
+  event.preventDefault();
+  const prompt = field.value.trim();
+  if (!prompt) return;
+  stop();
+  const user = {role:"You",text:prompt}, reply = {role:"Reply",text:""};
+  messages.push(user, reply); show(user);
+  const body = show(reply);
+  field.value = ""; field.focus(); save();
+  const job = {timer:0}, words = ("Offline fixture reply to " + prompt).split(" ");
+  active = job; stopButton.disabled = false;
+  job.timer = setInterval(() => {
+    if (active !== job) return;
+    reply.text += (reply.text ? " " : "") + words.shift();
+    body.textContent = reply.text; log.scrollTop = log.scrollHeight;
+    if (!words.length) stop();
+  }, 180);
+};
+window.addEventListener("pagehide",stop);
+</script></html>

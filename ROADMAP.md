@@ -24,7 +24,7 @@ The agentic pipeline framework is mounted and the repo has a clear split between
 
 Deliver the one-command, no-flag cross-platform build. This is the whole point of the boilerplate.
 
-Current scope: the no-flag driver builds only targets it can establish as locally supported. Non-host CGO desktop targets remain deferred until their cross-toolchains can be detected without per-target configuration.
+Current scope: the no-flag driver builds only targets it can establish as locally supported. Windows amd64 and 386 use the pure-Go backend. Other non-host CGO desktop targets remain deferred until their cross-toolchains can be detected without per-target configuration.
 
 - [x] Add Ebitengine as a public Go module dependency (pinned to v2.9.9 in `go.mod`)
 - [x] Create `cmd/app/main.go` — a minimal Ebitengine window showing "Hello, Boilerplate"
@@ -33,7 +33,7 @@ Current scope: the no-flag driver builds only targets it can establish as locall
 - [x] `Makefile` — pin Go 1.26.4; invoke the Python build script with `.tools/cache/` for Go caches
 - [x] `scripts/run_artifact.py` — run a freshly built artifact with forwarded args
 - [x] Output to `releases/{goos}/{goarch}/{target}/latest[.exe]` (`.apk` for Android)
-- [ ] Verify: `make build` on a Linux host produces windows + darwin + linux artifacts (Section 9 of the implementation plan)
+- [x] Verify Linux, Windows and WASM artifacts on a configured Linux host. macOS builds require a compatible host or configured toolchain.
 
 **Definition of done:** `make build` works with zero flags on at least one host OS, and the feasibility report is accurate and readable.
 
@@ -47,15 +47,16 @@ Current scope: the no-flag driver builds only targets it can establish as locall
 
 Turn the working pipeline into something a human (or an agent) can *extend* without reverse-engineering the repo.
 
-- [ ] Write 5–8 playbooks using the canonical playbook template:
+- [x] Publish the [feature playbooks and interaction acceptance directory](AGENTS.md#find-guidance-for-the-task).
+- [ ] Write build-maintenance playbooks using the canonical playbook template:
   - How to fork and rename the boilerplate
   - How to add a new platform target
   - How to add a new build flag / Go tag
   - How to run and debug a built artifact
   - How to wire the build into CI
   - How to pin or bump Ebitengine
-- [ ] Add VS Code tasks and launch config for the build (in addition to the existing pipeline tasks)
-- [ ] Add a `scripts/README.md` inventory (entry points, output layout, verification commands)
+- [x] Add VS Code tasks and launch config for the build (in addition to the existing pipeline tasks)
+- [x] Add a [script inventory](scripts/README.md) (entry points, output layout, verification commands)
 
 **Definition of done:** a forker can complete each playbook task without asking the maintainer.
 
@@ -65,10 +66,11 @@ Turn the working pipeline into something a human (or an agent) can *extend* with
 
 Extend the target matrix once the core pipeline is solid.
 
-- [ ] Android target via gomobile (`android/arm64`, `android/armeabi.v7a`)
+- [x] Optional Linux-hosted Android arm64 debug APK for a configured fork.
+- [ ] Evaluate a 32-bit Android target when a fork needs it.
 - [ ] iOS target via gomobile (`ios/arm64`) — host: macOS only
 - [ ] Headless / smoke-test target (no window) for CI sanity checks
-- [ ] Optional: WebAssembly target if the toolchain story is clean
+- [x] Build WebAssembly with the canonical driver and provide a local browser launch recipe
 
 ### Deferred
 - [ ] Patched-gomobile helper (apparat uses a local patch) — revisit only if the stock gomobile path proves flaky.

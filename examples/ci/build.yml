@@ -1,0 +1,29 @@
+# Optional: copy into .github/workflows/ when this fork chooses GitHub Actions.
+name: Build configured project
+on: workflow_dispatch
+permissions:
+  contents: read
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - if: runner.os == 'Linux'
+        run: sudo apt-get update && sudo apt-get install -y libgl1-mesa-dev xorg-dev libasound2-dev
+      - run: python scripts/build.py --verify
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ebe-${{ runner.os }}-${{ github.sha }}
+          path: |
+            releases/
+            reports/build/

@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 24">
+  <g id="far-leg" fill="#34344c"><rect x="6" y="17" width="3" height="6"/></g>
+  <g id="coat" fill="#296a73"><rect x="5" y="9" width="9" height="10"/><rect x="4" y="12" width="2" height="6"/></g>
+  <g id="mark" fill="#eed095"><rect x="7" y="11" width="5" height="2"/></g>
+  <g id="near-leg" fill="#54425a"><rect x="10" y="18" width="3" height="5"/></g>
+  <g id="head" fill="#db9870"><rect x="6" y="3" width="8" height="7"/><rect x="13" y="6" width="2" height="2"/></g>
+  <g id="hat" fill="#493a50"><rect x="5" y="2" width="9" height="3"/><rect x="5" y="4" width="11" height="1"/></g>
+  <g id="eye" fill="#282338"><rect x="12" y="5" width="1" height="1"/></g>
+  <g id="arm" fill="#db9870"><rect x="12" y="12" width="3" height="5"/></g>
+  <g id="parcel" fill="#c98045"><rect x="0" y="0" width="7" height="6"/></g>
+  <g id="tape" fill="#f7d696"><rect x="3" y="0" width="2" height="6"/></g>
+</svg>

@@ -17,3 +17,6 @@
 *.rejected.md
 *.rejected.json
 *.rejected.txt
+
+__pycache__/
+/examples/audio/bell.wav

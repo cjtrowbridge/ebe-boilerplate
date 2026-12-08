@@ -9,6 +9,25 @@ This repository is a forkable Ebitengine application boilerplate centered on one
 
 `agentic-pipelines/` and the Ollama configuration files are optional scaffolding for people who want to add LLM-assisted governance or automation. They are not required to build, verify, review, or use this boilerplate.
 
+## Find guidance for the task
+
+Use the simplest existing path that delivers the requested behavior. Look for an existing component before introducing another. Give mutable state one owner. Document each genuinely shared capability in its canonical playbook with its package path, first caller, lifecycle and a working check. Read the entries relevant to the current change.
+
+| When the task is… | Canonical starting point |
+| --- | --- |
+| Creating or changing game art, sprites, illustrated entities or activity animations | [Game graphics](playbooks/game-graphics.md) |
+| Designing a screen, text view, Markdown transcript, label, input, HUD or responsive layout | [UI](playbooks/ui.md) |
+| Loading a local model or implementing streaming, cancellation and errors | [Local inference](playbooks/local-inference.md) |
+| Capturing or displaying recorded gameplay previews | [Game previews](playbooks/game-previews.md) |
+| Creating sound effects, ambience, music or a player | [Audio](playbooks/audio.md) |
+| Implementing game rules, clocks, routes or resource transfers | [Game rules](playbooks/game-rules.md) |
+| Persisting or migrating user state, including conversations | [Local storage](playbooks/local-storage.md) |
+| Investigating a stall, high idle cost, memory growth or large artifact | [Performance](playbooks/performance.md) |
+| Building, launching, packaging or distributing a fork | [Build and release](playbooks/build-and-release.md) |
+| Changing behavior operated through an on-screen control or keyboard | [Interaction testing](playbooks/interaction-testing.md) alongside the feature playbook |
+
+For example, a chat wrapping fix starts in UI. Late tokens after Stop start in local inference. A coat revision starts in game graphics; adding unique names follows its entity-template reference. When the behavior is interactive, operate the actual controls in the configured build through ADB or the platform equivalent and record the observed outcome.
+
 ## Agent boundaries
 
 - Use this session's review and deterministic local checks for ordinary review work.
@@ -21,7 +40,7 @@ All agent task routing and framework invariants for optional Agentic Pipelines w
 ## Host build contract
 
 - **No-flag build entrypoint:** `make build` (Unix) or `scripts\build.py` (cross-platform). No target flags, environment variables, or config files are required.
-- **Artifact layout:** `releases/{goos}/{goarch}/app/latest[.exe]`; Windows gets `.exe`, and a future Android target will use `.apk`.
+- **Artifact layout:** `releases/{goos}/{goarch}/app/latest[.exe]`; Windows gets `.exe`, and the configured Android debug target uses `.apk`.
 - **Target feedback:** the build preflight lists every matrix target, its intended output path, whether it is possible locally, and why.
 - **Go version:** Go 1.26.4 with Ebitengine v2.9.9, pinned in `go.mod`.
 
